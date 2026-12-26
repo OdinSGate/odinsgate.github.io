@@ -22,17 +22,10 @@ jobs:
           from pathlib import Path
 
           origin = 'https://structural-engineer-portfolio.andrey-whiteid.chatgpt.site'
-          destination = 'https://andreyvelichko.ru'
           manifest = '''
-          504a9e2d40a2832d554b3cdc3198bf6c6dd4825e87adf11528ccf924a74fc7f1 bim-launch.js
           0b9de303a1d6d4bd9202671579916b34c05093df3836ce1490c99a435d43b9a8 bim-viewer.js
           e0e6a5cbc15401c7e1968a0840a230e8c294aa1b605e2111d38750d6a9f7b58a bim-viewer.js.LEGAL.txt
           bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601 bim-viewer.LICENSE.txt
-          07a627e56b72d73e0deadaffa7289b9969864a9c470ff3b8994e1fefc1b6c138 index.html
-          f3d1bae7be787a9c66abfda9f52f87039ad6de5bfa37bdff5f0691934113fdad interactions.js
-          d5e76982ceb9f0ff7b8e7f167cf3a84438821b74850827bec4e539c5ef37c3eb robots.txt
-          5eba5aa44d2ac42f1d57b123d580e68ad6280adf32117f5f9b75b5a934179f38 sitemap.xml
-          55a67d09c77b4e8d257bdb5d7edc615d594ba90d68f88fe78506b12e3e15949c styles.css
           2b10cdfc851a47fe2f1e1ef34ba154693e9ef6ea476f3c7349a4ffd5235a90ce assets/andrey.webp
           74a0733d150a14602648ae0b06d9103fb58e83dfbffc4df2f3a7306e60280971 assets/canopy-pile-plan.webp
           3f24816b423597cd21ea27363e2c75fce5c568bee5dd5f7d1c772006bd14222e assets/canopy-slab-rebar.webp
@@ -90,14 +83,12 @@ jobs:
                   data = response.read()
               if hashlib.sha256(data).hexdigest() != expected:
                   raise RuntimeError(f'Checksum mismatch for {name}')
-              if name in {'index.html', 'robots.txt', 'sitemap.xml'}:
-                  data = data.replace(origin.encode(), destination.encode())
               return name, data
 
           with ThreadPoolExecutor(max_workers=8) as executor:
               files = list(executor.map(download, manifest))
 
-          root = Path('docs')
+          root = Path('.')
           for name, data in files:
               path = root / name
               path.parent.mkdir(parents=True, exist_ok=True)
@@ -105,10 +96,11 @@ jobs:
           (root / '.nojekyll').touch()
           print(f'Verified and imported {len(files)} published files')
           PY
+          node source/build.mjs .
       - name: Commit verified files
         shell: bash
         run: |
-          git add -- docs
+          git add -- .nojekyll assets bim bim-launch.js bim-viewer.js bim-viewer.js.LEGAL.txt bim-viewer.LICENSE.txt index.html interactions.js robots.txt sitemap.xml styles.css
           if git diff --cached --quiet; then
             exit 0
           fi
