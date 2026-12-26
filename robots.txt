@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://andreyvelichko.ru/sitemap.xml
